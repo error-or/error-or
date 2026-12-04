@@ -42,7 +42,8 @@ public class ErrorsTests
     [Fact]
     public void ImplicitConversion_FromEmptyCollections_ShouldReturnAnEmptyErrorsValue()
     {
-        Errors fromList = new List<Error>();
+        List<Error> emptyList = [];
+        Errors fromList = emptyList;
         Errors fromArray = Array.Empty<Error>();
 
         fromList.First.Code.Should().Be("ErrorOr.NoFirstError");

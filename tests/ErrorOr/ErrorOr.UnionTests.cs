@@ -11,11 +11,11 @@ public class ErrorOrUnionTests
     {
         { "Ada", "Value: Ada" },
         {
-            ErrorOrFactory.From<string?>(errors: new List<Error>
-            {
+            ErrorOrFactory.From<string?>(errors:
+            [
                 Error.Validation(code: "first"),
                 Error.Conflict(code: "second"),
-            }),
+            ]),
             "Errors: 2 | First: first"
         },
         {
@@ -23,35 +23,35 @@ public class ErrorOrUnionTests
             "Not found: wrapped"
         },
         {
-            ErrorOrFactory.From<string?>(errors: new List<Error>
-            {
+            ErrorOrFactory.From<string?>(errors:
+            [
                 Error.NotFound(code: "missing"),
                 Error.Validation(code: "invalid"),
-            }),
+            ]),
             "Not found: missing"
         },
         {
-            ErrorOrFactory.From<string?>(errors: new List<Error>
-            {
+            ErrorOrFactory.From<string?>(errors:
+            [
                 Error.Validation(code: "first"),
                 Error.NotFound(code: "second"),
-            }),
+            ]),
             "Errors: 2 | First: first"
         },
         {
-            ErrorOrFactory.From<string?>(errors: new List<Error>
-            {
+            ErrorOrFactory.From<string?>(errors:
+            [
                 Error.Validation(code: "first"),
                 Error.Validation(code: "second"),
-            }),
+            ]),
             "Validation errors: 2"
         },
         {
-            ErrorOrFactory.From<string?>(errors: new List<Error>
-            {
+            ErrorOrFactory.From<string?>(errors:
+            [
                 Error.Conflict(code: "first"),
                 Error.Conflict(code: "second"),
-            }),
+            ]),
             "Conflict errors: 2"
         },
         { ErrorOrFactory.From<string?>(value: null), "No value" },
@@ -96,7 +96,7 @@ public class ErrorOrUnionTests
     public void SwitchExpression_WhenReturningFirstError_ShouldReturnOnlyTheFirstError()
     {
         Error firstError = Error.Validation(code: "first");
-        ErrorOr<int> result = new List<Error> { firstError, Error.Conflict(code: "second") };
+        ErrorOr<int> result = [firstError, Error.Conflict(code: "second")];
 
         object response = result switch
         {
@@ -111,7 +111,7 @@ public class ErrorOrUnionTests
     public void SwitchExpression_WhenFirstErrorIsNotFound_ShouldMatchThePropertyPattern()
     {
         ErrorOr<int> notFound = Error.NotFound();
-        ErrorOr<int> otherErrors = new List<Error> { Error.Validation(), Error.NotFound() };
+        ErrorOr<int> otherErrors = [Error.Validation(), Error.NotFound()];
 
         MatchWithNotFound(notFound).Should().Be("Not found");
         MatchWithNotFound(otherErrors).Should().Be("Bad request: 2");
@@ -138,7 +138,7 @@ public class ErrorOrUnionTests
     {
         ErrorOr<int> value = 42;
         ErrorOr<int> singleError = Error.Unexpected();
-        ErrorOr<int> errors = new List<Error> { Error.Unexpected() };
+        ErrorOr<int> errors = [Error.Unexpected()];
         ErrorOr<int> errorArray = [Error.Unexpected(), Error.Validation()];
 
         Match(value).Should().Be("Value: 42");
@@ -192,7 +192,7 @@ public class ErrorOrUnionTests
     [Fact]
     public void SwitchExpression_WhenInitialErrorsAreEmpty_ShouldExposeTheInvalidInitialErrorsError()
     {
-        ErrorOr<int> result = ErrorOrFactory.From<int>(new List<Error>());
+        ErrorOr<int> result = ErrorOrFactory.From<int>(errors: []);
 
         Errors errors = result switch
         {
@@ -240,7 +240,8 @@ public class ErrorOrUnionTests
     [Fact]
     public void UnionMembers_TryGetErrors_ShouldReturnSuccessValueWhenTValueIsErrors()
     {
-        Errors payload = new[] { Error.Unexpected(), Error.Validation() };
+        Error[] payloadArray = [Error.Unexpected(), Error.Validation()];
+        Errors payload = payloadArray;
         ErrorOr<Errors> result = payload;
         ErrorOr<Errors>.IUnionMembers members = result;
 
@@ -254,7 +255,7 @@ public class ErrorOrUnionTests
     [Fact]
     public void GetEnumerator_WhenError_ShouldEnumerateAllErrors()
     {
-        ErrorOr<int> result = new[] { Error.Validation(), Error.NotFound() };
+        ErrorOr<int> result = [Error.Validation(), Error.NotFound()];
         List<Error> collected = [];
 
         foreach (Error error in result)
